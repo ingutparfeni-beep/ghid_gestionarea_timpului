@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ghid Time Management · IP Colegiul Iulia Hașdeu Cahul</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy:       #0f2044;
+  --navy-mid:   #1a3260;
+  --gold:       #b8952a;
+  --gold-lt:    #d4ae55;
+  --gold-pale:  #faf4e4;
+  --gold-border:#e8d48a;
+  --cream:      #fdfaf3;
+  --cream-dark: #f4edd8;
+  --red:        #8b1a2a;
+  --teal:       #145c5c;
+  --sage:       #4a7a50;
+  --text:       #1a1a2a;
+  --muted:      #5c5c72;
+  --border:     #ddd0b0;
+  --white:      #ffffff;
+  --edit-ring:  rgba(184,149,42,0.35);
+  --shadow-book: 8px 8px 0 #c4b882, 16px 16px 0 #b0a468;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Jost', sans-serif;
+  background: #e8e0cc;
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(184,149,42,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 100%, rgba(15,32,68,0.06) 0%, transparent 60%);
+  min-height: 100vh;
+  color: var(--text);
+}
+
+.site-header {
+  background: var(--navy);
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 58px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+}
+
+.hdr-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hdr-emblem {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.hdr-emblem svg { width: 20px; height: 20px; }
+
+.hdr-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  color: var(--gold-lt);
+}
+
+.hdr-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.edit-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 20px;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: background 0.2s;
+  color: rgba(255,255,255,0.8);
+  font-family: 'Jost', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+.edit-toggle:hover { background: rgba(255,255,255,0.14); }
+.edit-toggle.active { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+.toggle-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+.edit-toggle.active .toggle-dot { opacity: 1; }
+
+.page-counter {
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 1.5px;
+}
+
+.book-wrap {
+  max-width: 860px;
+  margin: 44px auto 80px;
+  padding: 0 24px;
+}
+
+.page {
+  display: none;
+  background: var(--cream);
+  border-radius: 3px;
+  box-shadow: var(--shadow-book);
+  position: relative;
+  min-height: 680px;
+  overflow: hidden;
+  animation: pgSlide 0.32s cubic-bezier(0.22,0.61,0.36,1);
+}
+.page.active { display: block; }
+
+@keyframes pgSlide {
+  from { opacity: 0; transform: translateX(22px) scale(0.99); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+/* corner filigree */
+.page::before, .page::after {
+  content: '';
+  position: absolute;
+  width: 32px; height: 32px;
+  border-color: var(--gold);
+  border-style: solid;
+  opacity: 0.3;
+  z-index: 1;
+  pointer-events: none;
+}
+.page::before { top: 20px; left: 20px; border-width: 2px 0 0 2px; border-radius: 2px 0 0 0; }
+.page::after  { bottom: 52px; right: 20px; border-width: 0 2px 2px 0; border-radius: 0 0 2px 0; }
+
+/* page number footer */
+.pg-num {
+  position: absolute;
+  bottom: 18px; left: 0; width: 100%;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--gold);
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.editable {
+  outline: none;
+  transition: box-shadow 0.18s, background 0.18s;
+  border-radius: 4px;
+}
+body.edit-mode .editable {
+  box-shadow: 0 0 0 2px var(--edit-ring);
+  background: rgba(184,149,42,0.04);
+  cursor: text;
+}
+body.edit-mode .editable:focus {
+  box-shadow: 0 0 0 2.5px var(--gold);
+  background: rgba(184,149,42,0.07);
+}
+body.edit-mode .editable:empty::before {
+  content: attr(data-ph);
+  color: rgba(92,92,114,0.45);
+  font-style: italic;
+  pointer-events: none;
+}
+
+.img-zone {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--cream-dark);
+  border: 2px dashed var(--gold-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  min-height: 160px;
+}
+.img-zone:hover { border-color: var(--gold); background: var(--gold-pale); }
+.img-zone img {
+  width: 100%; height: 100%;
+  object-fit: contain;
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: var(--cream-dark);
+}
+.img-zone-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.2s;
+}
+.img-zone.has-img .img-zone-label { opacity: 0; }
+.img-zone:hover.has-img .img-zone-label { opacity: 1; background: rgba(255,255,255,0.85); padding: 8px 14px; border-radius: 6px; }
+.img-zone-label span { font-size: 11px; color: var(--muted); letter-spacing: 0.5px; font-weight: 500; }
+.img-zone-label svg { width: 28px; height: 28px; color: var(--gold); }
+.img-zone input[type="file"] {
+  position: absolute; inset: 0;
+  opacity: 0; cursor: pointer; z-index: 3;
+}
+.img-caption {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+body:not(.edit-mode) .img-zone { cursor: default; border-style: solid; border-color: var(--border); }
+body:not(.edit-mode) .img-zone:not(.has-img) .img-zone-label { opacity: 0.4; }
+body:not(.edit-mode) .img-zone input[type="file"] { pointer-events: none; }
+
+.pg-inner {
+  padding: 56px 64px 72px;
+}
+
+.cover-pg {
+  background: linear-gradient(160deg, #0f2044 0%, #1a3260 55%, #0e3a3a 100%);
+  min-height: 680px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 60px 64px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cover-deco {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.cover-deco svg { width: 100%; height: 100%; }
+
+.cover-school-badge {
+  background: rgba(184,149,42,0.15);
+  border: 1px solid rgba(184,149,42,0.4);
+  border-radius: 20px;
+  padding: 6px 18px;
+  margin-bottom: 24px;
+  position: relative;
+}
+.cover-school-badge span {
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold-lt);
+  font-weight: 600;
+}
+
+.cover-emblem-big {
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: rgba(184,149,42,0.12);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 28px;
+  position: relative;
+}
+.cover-emblem-big::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(184,149,42,0.25);
+}
+.cover-emblem-big svg { width: 52px; height: 52px; }
+
+.cover-img-zone {
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  margin: 0 auto 28px;
+}
+
+.cover-title-edit {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 42px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.15;
+  margin-bottom: 12px;
+  position: relative;
+}
+.cover-title-edit em { color: var(--gold-lt); font-style: italic; }
+
+.cover-sub-edit {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 19px;
+  color: rgba(255,255,255,0.65);
+  margin-bottom: 32px;
+}
+
+.cover-divider {
+  width: 100px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 0 auto 28px;
+}
+
+.cover-desc-edit {
+  font-size: 14.5px;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.78;
+  max-width: 460px;
+  margin-bottom: 36px;
+}
+
+.cover-tags {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.cover-tag {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 20px;
+  padding: 5px 15px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.75);
+  letter-spacing: 0.5px;
+}
+
+.ch-label {
+  font-size: 9px;
+  letter-spacing: 3.5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.ch-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+.ch-line {
+  width: 50px; height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-lt));
+  border-radius: 2px;
+  margin-bottom: 28px;
+}
+
+.lead-text {
+  font-size: 14.5px;
+  color: var(--muted);
+  line-height: 1.78;
+  padding: 14px 18px;
+  background: var(--gold-pale);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 26px;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin-bottom: 24px;
+}
+.three-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.steps { display: flex; flex-direction: column; gap: 15px; margin-bottom: 22px; }
+
+.step-card {
+  display: flex; gap: 16px; align-items: flex-start;
+  padding: 18px 20px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+.step-card:hover { box-shadow: 0 4px 18px rgba(15,32,68,0.08); }
+
+.step-card::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+}
+.s1::before { background: linear-gradient(180deg, var(--gold), var(--gold-lt)); }
+.s2::before { background: linear-gradient(180deg, var(--teal), #2a8a8a); }
+.s3::before { background: linear-gradient(180deg, var(--red), #c0404a); }
+.s4::before { background: linear-gradient(180deg, var(--sage), #6aaa70); }
+.s5::before { background: linear-gradient(180deg, #6b4fb5, #9b7fdf); }
+
+.step-num {
+  flex-shrink: 0;
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  font-family: 'Cormorant Garamond', serif;
+}
+.s1 .step-num { background: #fef8e4; color: var(--gold); }
+.s2 .step-num { background: #e4f2f2; color: var(--teal); }
+.s3 .step-num { background: #fce8ea; color: var(--red); }
+.s4 .step-num { background: #e8f3ea; color: var(--sage); }
+.s5 .step-num { background: #f0ecfb; color: #6b4fb5; }
+
+.step-body h4 { font-size: 14.5px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+.step-body p  { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+.time-badge {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: var(--gold-pale);
+  color: var(--gold);
+  border: 1px solid var(--gold-border);
+}
+
+.app-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.app-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(15,32,68,0.1); }
+
+.app-card .stripe {
+  position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: 12px 12px 0 0;
+}
+.stripe-gold  { background: linear-gradient(90deg, var(--gold), var(--gold-lt)); }
+.stripe-teal  { background: linear-gradient(90deg, var(--teal), #38b2ac); }
+.stripe-red   { background: linear-gradient(90deg, var(--red), #f06070); }
+.stripe-navy  { background: linear-gradient(90deg, var(--navy), #2a5080); }
+.stripe-sage  { background: linear-gradient(90deg, var(--sage), #82c48a); }
+.stripe-purple{ background: linear-gradient(90deg, #6b4fb5, #b39ddb); }
+
+.app-emoji { font-size: 26px; display: block; margin: 4px 0 10px; }
+.app-name  { font-weight: 700; font-size: 14px; color: var(--navy); margin-bottom: 5px; }
+.app-desc  { font-size: 12px; color: var(--muted); line-height: 1.55; margin-bottom: 10px; }
+
+.app-steps-box {
+  background: var(--gold-pale);
+  border-radius: 7px;
+  padding: 9px 11px;
+  font-size: 11.5px;
+  color: var(--text);
+  line-height: 1.6;
+}
+.app-steps-box strong {
+  display: block;
+  font-size: 9.5px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 3px;
+  font-weight: 700;
+}
+
+.ptags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 9px; }
+.ptag {
+  font-size: 9.5px; font-weight: 700; padding: 2px 7px;
+  border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.ptag.w { background: #dbeafe; color: #1e40af; }
+.ptag.m { background: #fce7f3; color: #9d174d; }
+.ptag.b { background: #dcfce7; color: #166534; }
+.ptag.a { background: #fff7ed; color: #c2410c; }
+
+.tip-box {
+  display: flex; gap: 13px;
+  background: #fffbeb;
+  border: 1px solid #f5e6a3;
+  border-radius: 10px;
+  padding: 15px 17px;
+  margin-bottom: 18px;
+}
+.tip-icon { font-size: 20px; flex-shrink: 0; }
+.tip-text h5 { font-size: 13px; font-weight: 600; color: #78350f; margin-bottom: 3px; }
+.tip-text p  { font-size: 12.5px; color: #92400e; line-height: 1.6; }
+
+.rich-section {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 22px;
+}
+.rich-section.reverse { grid-template-columns: 1fr 180px; }
+.rich-section.reverse .img-zone { order: 2; }
+
+.sched { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 22px; }
+.sched thead th {
+  background: var(--navy); color: var(--gold-lt);
+  padding: 10px 14px; text-align: left;
+  font-size: 9.5px; letter-spacing: 1.5px; text-transform: uppercase;
+}
+.sched thead th:first-child { border-radius: 8px 0 0 0; }
+.sched thead th:last-child  { border-radius: 0 8px 0 0; }
+.sched td { padding: 9px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+.sched tr:nth-child(even) td { background: var(--gold-pale); }
+.sched tr:last-child td { border-bottom: none; }
+.tcell { font-weight: 700; color: var(--navy); white-space: nowrap; font-size: 11px; }
+.apill {
+  display: inline-block; background: var(--navy); color: var(--gold-lt);
+  font-size: 9.5px; font-weight: 600; padding: 2px 8px; border-radius: 14px; margin-left: 4px;
+}
+
+.checklist { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-bottom: 20px; }
+.checklist li {
+  display: flex; align-items: flex-start; gap: 11px;
+  font-size: 13.5px; color: var(--text); line-height: 1.55;
+  padding: 9px 14px; background: var(--white);
+  border: 1px solid var(--border); border-radius: 8px;
+}
+.chk {
+  flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--sage); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; margin-top: 1px;
+}
+
+.quote-pg {
+  background: linear-gradient(150deg, var(--gold-pale) 0%, var(--cream-dark) 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; min-height: 680px; padding: 60px 56px;
+}
+.qmark { font-family: 'Cormorant Garamond', serif; font-size: 130px; line-height: 0.5; color: var(--gold-border); margin-bottom: 26px; }
+.qtext {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px; font-style: italic; color: var(--navy); line-height: 1.6; max-width: 520px; margin-bottom: 20px;
+}
+.qdiv { width: 70px; height: 1px; background: var(--gold); margin: 14px auto; }
+.qauthor { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+
+.back-pg {
+  background: linear-gradient(150deg, var(--navy) 0%, #0b2a2a 100%);
+  min-height: 680px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 56px;
+}
+.back-pg h2 { font-family: 'Cormorant Garamond', serif; font-size: 30px; color: var(--gold-lt); margin-bottom: 16px; }
+.back-pg .final-q { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px; color: rgba(255,255,255,0.75); line-height: 1.7; max-width: 440px; margin-bottom: 28px; }
+.back-pg p { font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.75; max-width: 440px; margin-bottom: 30px; }
+.back-chips { display: flex; gap: 9px; flex-wrap: wrap; justify-content: center; margin-bottom: 32px; }
+.bchip { background: rgba(184,149,42,0.12); border: 1px solid rgba(184,149,42,0.35); color: var(--gold-lt); font-size: 10.5px; font-weight: 600; padding: 5px 13px; border-radius: 18px; letter-spacing: 0.4px; }
+.back-school { font-size: 10px; color: rgba(255,255,255,0.28); letter-spacing: 2px; text-transform: uppercase; }
+
+.back-img-zone {
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  margin: 0 auto 28px;
+}
+
+.nav-bar {
+  max-width: 860px; margin: 22px auto 0; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-btn {
+  background: var(--navy); color: var(--gold-lt);
+  border: none; padding: 12px 28px; border-radius: 8px;
+  font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 600;
+  cursor: pointer; letter-spacing: 0.3px;
+  display: flex; align-items: center; gap: 6px;
+  transition: background 0.18s, transform 0.12s;
+}
+.nav-btn:hover { background: var(--navy-mid); }
+.nav-btn:active { transform: scale(0.97); }
+.nav-btn:disabled { background: #b0aa96; cursor: not-allowed; color: rgba(255,255,255,0.5); }
+
+.dots { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: 220px; }
+.dot  { width: 7px; height: 7px; border-radius: 50%; background: #c0b88a; cursor: pointer; transition: all 0.18s; }
+.dot.active { background: var(--navy); transform: scale(1.5); }
+
+.edit-hint {
+  display: none;
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--navy);
+  color: rgba(255,255,255,0.75);
+  font-size: 11px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(184,149,42,0.3);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  z-index: 200;
+  line-height: 1.6;
+  max-width: 240px;
+}
+.edit-hint strong { color: var(--gold-lt); display: block; margin-bottom: 3px; }
+body.edit-mode .edit-hint { display: block; }
+
+.sec-hdr { display: flex; align-items: center; gap: 11px; margin-bottom: 15px; }
+.sec-ico  { width: 34px; height: 34px; border-radius: 9px; background: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 17px; }
+.sec-lbl  { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 700; color: var(--navy); }
+
+@media (max-width: 640px) {
+  .pg-inner { padding: 36px 24px 60px; }
+  .two-col, .three-col { grid-template-columns: 1fr; }
+  .rich-section { grid-template-columns: 1fr; }
+  .rich-section.reverse .img-zone { order: -1; }
+  .ch-title { font-size: 22px; }
+  .cover-title-edit { font-size: 30px; }
+  .nav-btn { padding: 10px 18px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="hdr-brand">
+    <div class="hdr-emblem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 6v6l4 2"/>
+      </svg>
+    </div>
+    <span class="hdr-title">IP Colegiul Iulia Hașdeu · Cahul</span>
+  </div>
+  <div class="hdr-right">
+    <span class="page-counter" id="topCnt">1 / 10</span>
+    <button class="edit-toggle" id="editToggle" onclick="toggleEdit()">
+      <div class="toggle-dot"></div>
+      Mod Editare
+    </button>
+  </div>
+</header>
+
+<div class="book-wrap">
+
+<div class="page active" id="p0">
+  <div class="cover-pg">
+    <div class="cover-deco">
+      <svg viewBox="0 0 860 680" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="rg1" cx="20%" cy="10%" r="60%">
+            <stop offset="0%" stop-color="#b8952a" stop-opacity="0.12"/>
+            <stop offset="100%" stop-color="#b8952a" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="rg2" cx="80%" cy="90%" r="50%">
+            <stop offset="0%" stop-color="#145c5c" stop-opacity="0.15"/>
+            <stop offset="100%" stop-color="#145c5c" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="860" height="680" fill="url(#rg1)"/>
+        <rect width="860" height="680" fill="url(#rg2)"/>
+        <circle cx="430" cy="340" r="280" fill="none" stroke="#b8952a" stroke-width="0.4" opacity="0.18"/>
+        <circle cx="430" cy="340" r="200" fill="none" stroke="#b8952a" stroke-width="0.4" opacity="0.12"/>
+        <circle cx="430" cy="340" r="320" fill="none" stroke="#b8952a" stroke-width="0.3" opacity="0.1"/>
+        <line x1="0" y1="0" x2="860" y2="680" stroke="#b8952a" stroke-width="0.3" opacity="0.08"/>
+        <line x1="860" y1="0" x2="0" y2="680" stroke="#b8952a" stroke-width="0.3" opacity="0.08"/>
+        <g opacity="0.25" stroke="#b8952a" stroke-width="1" fill="none">
+          <path d="M20 20 L20 50 M20 20 L50 20"/>
+          <path d="M840 20 L840 50 M840 20 L810 20"/>
+          <path d="M20 660 L20 630 M20 660 L50 660"/>
+          <path d="M840 660 L840 630 M840 660 L810 660"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="img-zone cover-img-zone has-img" id="iz-cover" onclick="triggerUpload('iz-cover')">
+          <img src="images/coperta.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;">
+      <div class="img-zone-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        <span>Logo colegiu</span>
+      </div>
+      <input type="file" accept="image/*" onchange="loadImg(this,'iz-cover')">
+    </div>
+
+    <div class="cover-school-badge">
+      <span class="editable" contenteditable="false" data-ph="Denumirea instituției">IP Colegiul Iulia Hașdeu · Cahul</span>
+    </div>
+
+    <h1 class="cover-title-edit editable" contenteditable="false" data-ph="Titlul ghidului...">
+      Ghidul Elevului<br><em>Organizat</em>
+    </h1>
+    <p class="cover-sub-edit editable" contenteditable="false" data-ph="Subtitlu...">
+      Tehnologia în serviciul timpului tău
+    </p>
+    <div class="cover-divider"></div>
+    <p class="cover-desc-edit editable" contenteditable="false" data-ph="Descriere copertă...">
+      Creat special pentru voi — elevii Colegiului Iulia Hașdeu din Cahul — ca să descoperiți cum câteva aplicații gratuite și o metodă simplă de 18 minute vă pot transforma radical fiecare zi de studiu.
+    </p>
+    <div class="cover-tags">
+      <span class="cover-tag">📱 Aplicații Gratuite</span>
+      <span class="cover-tag">📋 Pași Clari</span>
+      <span class="cover-tag">⏱️ 18 Minute</span>
+      <span class="cover-tag">🎓 Colegiul Hașdeu</span>
+    </div>
+  </div>
+  <div class="pg-num">Copertă</div>
+</div>
+
+<div class="page" id="p1">
+  <div class="pg-inner">
+    <div class="ch-label">Capitol I · Introducere</div>
+    <h2 class="ch-title editable" contenteditable="false" data-ph="Titlul capitolului...">De ce contează timpul tău?</h2>
+    <div class="ch-line"></div>
+
+    <div class="rich-section">
+      <div class="img-zone has-img" style="height:380px" id="iz-p1a" onclick="triggerUpload('iz-p1a')">
+          <img src="images/de ce conteaza.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--cream-dark);border-radius:8px;">
+        <div class="img-zone-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Adaugă imagine</span>
+        </div>
+        <input type="file" accept="image/*" onchange="loadImg(this,'iz-p1a')">
+      </div>
+      <div>
+        <p class="lead-text editable" contenteditable="false" data-ph="Text introductiv...">
+          Dragi elevi ai Colegiului Iulia Hașdeu, gândiți-vă la asta: aveți <em>exact</em> aceleași 24 de ore ca și cei mai de succes oameni din lume. Diferența? Ei știu <strong>cum</strong> să le folosească.
+        </p>
+        <div class="steps">
+          <div class="step-card s3">
+            <div class="step-num">!</div>
+            <div class="step-body">
+              <h4 class="editable" contenteditable="false" data-ph="Titlu pas...">Provocarea reală a unui elev de liceu</h4>
+              <p class="editable" contenteditable="false" data-ph="Descriere...">Cursuri, teme, activități extrașcolare, viață socială — toate cer timp simultan. Fără un sistem clar, devii reactiv: gestionezi urgențele în loc de priorități.</p>
+            </div>
+          </div>
+          <div class="step-card s2">
+            <div class="step-num">✓</div>
+            <div class="step-body">
+              <h4 class="editable" contenteditable="false" data-ph="Titlu pas...">Ce se schimbă cu un plan bun</h4>
+              <p class="editable" contenteditable="false" data-ph="Descriere...">Cei care planifică petrec <strong>mai puțin timp</strong> lucrând și obțin <strong>rezultate mai bune</strong>. Nu pentru că muncesc mai mult — ci mai <em>inteligent</em>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-card s1" style="margin-bottom:18px">
+      <div class="step-num">→</div>
+      <div class="step-body">
+        <h4 class="editable" contenteditable="false" data-ph="Titlu...">Regula de aur: 18 minute</h4>
+        <p class="editable" contenteditable="false" data-ph="Descriere...">Cercetătorii au demonstrat că <strong>18 minute de planificare</strong> pot transforma complet 8 ore de muncă. Nu e magie — e metodă. Veți afla exact cum în capitolele următoare ale acestui ghid.</p>
+        <span class="time-badge">18 min. planificare = 8 ore productive</span>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <div class="tip-icon">💡</div>
+      <div class="tip-text">
+        <h5>Știați că...?</h5>
+        <p class="editable" contenteditable="false" data-ph="Text sfat...">Elevii care folosesc un sistem de organizare a timpului obțin rezultate cu 20–30% mai bune față de colegii lor care nu planifică.</p>
+      </div>
+    </div>
+  </div>
+  <div class="pg-num">Pagina 1</div>
+</div>
+
+<div class="page" id="p2">
+  <div class="pg-inner">
+    <div class="ch-label">Capitol II · Pasul 1 din 3</div>
+    <h2 class="ch-title editable" contenteditable="false" data-ph="Titlu capitol...">Dimineața: 5 minute care schimbă totul</h2>
+    <div class="ch-line"></div>
+    <p class="lead-text editable" contenteditable="false" data-ph="Text introductiv...">
+      Înainte de a deschide laptopul, telefonul sau a verifica mesajele — oprești-te exact 5 minute. Aceste minute sunt cele mai valoroase ale zilei tale.
+    </p>
+
+    <div class="two-col">
+      <div class="steps">
+        <div class="step-card s1">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4 class="editable" contenteditable="false" data-ph="Titlu pas...">Ia o foaie de hârtie (nu telefonul!)</h4>
+            <p class="editable" contenteditable="false" data-ph="Descriere...">Scrie pe hârtie — actul fizic ajută creierul să internalizeze obiectivele. Întreabă-te: <em>"Ce 3 lucruri ar transforma azi într-o zi de succes?"</em></p>
+          </div>
+        </div>
+        <div class="step-card s2">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4 class="editable" contenteditable="false" data-ph="Titlu pas...">Prioritizează realist — max 5 sarcini</h4>
+            <p class="editable" contenteditable="false" data-ph="Descriere...">Nu scrie 15 lucruri. Dacă lista e prea lungă — taie, nu adăuga. O sarcină care nu se poate face azi nu aparține listei de azi.</p>
+          </div>
+        </div>
+        <div class="step-card s3">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4 class="editable" contenteditable="false" data-ph="Titlu pas...">Alocă intervale orare clare</h4>
+            <p class="editable" contenteditable="false" data-ph="Descriere...">Scriei lângă fiecare sarcină: <em>"09:00–10:00 – Eseu la română."</em> Nu "mai târziu". <strong>Cel mai greu lucru — primul!</strong></p>
+            <span class="time-badge">3 minute</span>
+          </div>
+        </div>
+        <div class="step-card s4">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h4 class="editable" contenteditable="false" data-ph="Titlu pas...">Transferă planul în Google Calendar</h4>
+            <p class="editable" contenteditable="false" data-ph="Descriere...">Setează notificări cu 10 min. înainte. Astfel nu mai trebuie să te gândești <em>când</em> — telefonul îți reamintește automat.</p>
+            <span class="time-badge">2 minute</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="img-zone has-img" style="height:100%" id="iz-p2" onclick="triggerUpload('iz-p2')">
+          <img src="images/planificarea zilei.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--cream-dark);border-radius:8px;">
+          <div class="img-zone-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Imagine ilustrativă</span>
+          </div>
+          <input type="file" accept="image/*" onchange="loadImg(this,'iz-p2')">
+        </div>
+        <p class="img-caption editable" contenteditable="false" data-ph="Legendă imagine...">Planificarea dimineții</p>
+      </div>
+    </div>
+  </div>
+  <div class="pg-num">Pagina 2</div>
+</div>
+
+<div class="page" id="p3">
+  <div class="pg-inner">
+    <div class="ch-label">Capitol II · Pasul 2 din 3</div>
+    <h2 class="ch-title editable" contenteditable="false" data-ph="Titlu capitol...">În cursul zilei: 1 minut pe oră</h2>
+    <div class="ch-line"></div>
+    <p class="lead-text editable" contenteditable="false" data-ph="Text introductiv...">
+      Cel mai comun eșec al planificării: uiți planul până la prânz. Soluția? O verificare rapidă la fiecare oră — exact 60 de secunde. Gestionezi tu ziua, nu o lași să te gestioneze pe tine.
+    </p>
+    <div class="rich-section reverse">
+      <div>
+        <div class="steps">
+          <div class="step-card s1">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <h4 class="editable" contenteditable="false" data-ph="Titlu pas...">Setează alarma din oră în oră</h4>
+              <p class="editable" contenteditable="false" data-ph="Descriere...">Setează o alarmă repetitivă la fiecare oră pe durata zilei de studiu. Când sună — pauză de <strong>exact 60 de secunde</strong>.</p>
+            </div>
+          </div>
+          <div class="step-card s2">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <h4 class="editable" contenteditable="false" data-ph="Titlu pas...">Pune-ți 3 întrebări rapide</h4>
+              <p class="editable" contenteditable="false" data-ph="Descriere..."><strong>A.</strong> Am fost productiv în ultima oră?<br><strong>B.</strong> Ce fac în ora următoare?<br><strong>C.</strong> Ce mă distrage? Cum îl elimin?</p>
+            </div>
+          </div>
+          <div class="step-card s3">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <h4 class="editable" contenteditable="false" data-ph="Titlu pas...">Pornește Toggl la fiecare sarcină</h4>
+              <p class="editable" contenteditable="false" data-ph="Descriere...">Înainte de orice temă apasă Start și scrie ce faci. La final vei descoperi exact unde se duc orele tale.</p>
+              <span class="time-badge">1 min. × 8 ore = 8 min. total</span>
+            </div>
+          </div>
+          <div class="step-card s4">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <h4 class="editable" contenteditable="false" data-ph="Titlu pas...">Workrave — pauze automate</h4>
+              <p class="editable" contenteditable="false" data-ph="Descriere...">Formula dovedită: <strong>52 min. lucru + 8 min. pauză activă</strong>. Ridică-te, mișcă-te, privește la distanță.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="img-zone has-img" style="height:480px" id="iz-p3" onclick="triggerUpload('iz-p3')">
+          <img src="images/evaluarea.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--cream-dark);border-radius:8px;">
+          <div class="img-zone-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Adaugă imagine</span>
+          </div>
+          <input type="file" accept="image/*" onchange="loadImg(this,'iz-p3')">
+        </div>
+        <p class="img-caption editable" contenteditable="false" data-ph="Legendă...">Monitorizarea timpului</p>
+      </div>
+    </div>
+  </div>
+  <div class="pg-num">Pagina 3</div>
+</div>
+
+<div class="page" id="p4">
+  <div class="pg-inner">
+    <div class="ch-label">Capitol II · Pasul 3 din 3</div>
+    <h2 class="ch-title editable" contenteditable="false" data-ph="Titlu capitol...">Seara: bilanțul de 5 minute</h2>
+    <div class="ch-line"></div>
+    <p class="lead-text editable" contenteditable="false" data-ph="Text introductiv...">
+      Înainte de a închide laptopul și de a te apuca de altceva — oprești-te. Aceste 5 minute de seară sunt cheia pentru ca ziua de mâine să fie și mai bună.
+    </p>
+    <div class="two-col">
+      <div class="steps">
+        <div class="step-card s1">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4 class="editable" contenteditable="false" data-ph="Titlu pas...">Închide laptopul — ritual de finalizare</h4>
+            <p class="editable" contenteditable="false" data-ph="Descriere...">Gestul fizic semnalează creierului că ziua de lucru s-a terminat. Acum ești în modul <em>reflecție</em>, nu <em>muncă</em>.</p>
+          </div>
+        </div>
+        <div class="step-card s2">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4 class="editable" contenteditable="false" data-ph="Titlu pas...">Deschide RescueTime — fii onest</h4>
+            <p class="editable" contenteditable="false" data-ph="Descriere...">Cât timp real ai petrecut pe studiu? Cât pe rețele sociale? Datele nu mint. Fii curios, nu judicativ cu tine.</p>
+          </div>
+        </div>
+        <div class="step-card s3">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4 class="editable" contenteditable="false" data-ph="Titlu pas...">Scrie 3 răspunsuri în Evernote</h4>
+            <p class="editable" contenteditable="false" data-ph="Descriere..."><strong>A.</strong> Ce am reușit azi? (Celebrează!)<br><strong>B.</strong> Când m-am concentrat cel mai bine?<br><strong>C.</strong> Ce fac diferit mâine?</p>
+          </div>
+        </div>
+        <div class="step-card s4">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h4 class="editable" contenteditable="false" data-ph="Titlu pas...">Pregătește lista pentru mâine — acum</h4>
+            <p class="editable" contenteditable="false" data-ph="Descriere...">Sarcinile neterminate devin prima prioritate de mâine. Decizi acum, ca să nu pierzi minutele prețioase de dimineață gândindu-te.</p>
+            <span class="time-badge">5 minute</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="img-zone has-img" style="height:420px;margin-bottom:14px" id="iz-p4" onclick="triggerUpload('iz-p4')">
+          <img src="images/evaluarea.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--cream-dark);border-radius:8px;">
+          <div class="img-zone-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Adaugă imagine</span>
+          </div>
+          <input type="file" accept="image/*" onchange="loadImg(this,'iz-p4')">
+        </div>
+        <p class="img-caption editable" contenteditable="false" data-ph="Legendă...">Bilanțul zilei</p>
+        <div class="tip-box" style="margin-top:14px">
+          <div class="tip-icon">✨</div>
+          <div class="tip-text">
+            <h5>Puterea rutinei</h5>
+            <p class="editable" contenteditable="false" data-ph="Sfat...">Faci aceleași lucruri în aceeași ordine, zi de zi — și rezultatele devin predictibile. Consecvența este superputerea ta.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pg-num">Pagina 4</div>
+</div>
+
+<div class="page" id="p5">
+  <div class="quote-pg">
+    <div class="qmark">"</div>
+    <p class="qtext editable" contenteditable="false" data-ph="Citatul tău inspirațional...">
+      Dacă nu știi unde te duci, orice drum te va duce acolo. Dar dacă știi exact ce vrei să realizezi azi — nicio distragere nu te poate opri.
+    </p>
+    <div class="qdiv"></div>
+    <span class="qauthor editable" contenteditable="false" data-ph="Autorul citatului...">Principiul Organizării — Colegiul Iulia Hașdeu</span>
+
+    <div style="margin-top:44px;display:flex;flex-direction:column;gap:13px;width:100%;max-width:520px">
+      <div class="img-zone has-img" style="height:320px;border-radius:12px" id="iz-p5" onclick="triggerUpload('iz-p5')">
+          <img src="images/citat.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--cream-dark);border-radius:8px;">
+        <div class="img-zone-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Imagine / citat vizual</span>
+        </div>
+        <input type="file" accept="image/*" onchange="loadImg(this,'iz-p5')">
+      </div>
+      <div class="tip-box">
+        <div class="tip-icon">🎯</div>
+        <div class="tip-text">
+          <h5>Regula nr. 1 a elevilor organizați</h5>
+          <p class="editable" contenteditable="false" data-ph="Text...">Cei mai buni elevi nu sunt cei mai inteligenți — sunt cei mai constanți. O rutină simplă urmată zi de zi bate orice talent fără disciplină.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pg-num">Pagina 5 · Reflecție</div>
+</div>
+
+<div class="page" id="p6">
+  <div class="pg-inner">
+    <div class="ch-label">Capitol III · Toolbox Digital</div>
+    <h2 class="ch-title editable" contenteditable="false" data-ph="Titlu capitol...">Aplicațiile tale — ghid de utilizare</h2>
+    <div class="ch-line"></div>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:20px;line-height:1.7" class="editable" contenteditable="false" data-ph="Introducere...">
+      Toate aplicațiile de mai jos sunt <strong>100% gratuite</strong>. Citiți instrucțiunile pas cu pas pentru fiecare.
+    </p>
+    <div class="two-col">
+      <div class="app-card">
+        <div class="stripe stripe-teal"></div>
+        <div class="img-zone has-img" style="height:160px;margin:8px 0 10px" id="iz-app1" onclick="triggerUpload('iz-app1')">
+          <img src="images/google.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--cream-dark);border-radius:8px;">
+          <div class="img-zone-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Screenshot app</span>
+          </div>
+          <input type="file" accept="image/*" onchange="loadImg(this,'iz-app1')">
+        </div>
+        <span class="app-emoji">📅</span>
+        <div class="app-name editable" contenteditable="false" data-ph="Nume aplicație...">Google Calendar</div>
+        <div class="app-desc editable" contenteditable="false" data-ph="Descriere scurtă...">Calendarul digital. Adaugă cursuri, teme cu termene limită și primești notificări automate pe telefon.</div>
+        <div class="app-steps-box">
+          <strong>Cum îl folosești — pas cu pas:</strong>
+          <span class="editable" contenteditable="false" data-ph="Pași de utilizare...">1. Descarcă din App Store / Play Store.<br>2. Conectează-te cu contul Google.<br>3. Adaugă orarul săptămânal o dată.<br>4. Setează notificări cu 10 min. înainte.</span>
+        </div>
+        <div class="ptags"><span class="ptag b">Web</span><span class="ptag a">Android</span><span class="ptag m">iOS</span></div>
+      </div>
+
+      <div class="app-card">
+        <div class="stripe stripe-navy"></div>
+        <div class="img-zone has-img" style="height:160px;margin:8px 0 10px" id="iz-app2" onclick="triggerUpload('iz-app2')">
+          <img src="images/evernote.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--cream-dark);border-radius:8px;">
+          <div class="img-zone-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Screenshot app</span>
+          </div>
+          <input type="file" accept="image/*" onchange="loadImg(this,'iz-app2')">
+        </div>
+        <span class="app-emoji">🐘</span>
+        <div class="app-name editable" contenteditable="false" data-ph="Nume aplicație...">Evernote</div>
+        <div class="app-desc editable" contenteditable="false" data-ph="Descriere scurtă...">Notițe, liste și idei sincronizate între telefon, laptop și tabletă. Niciodată nu mai pierzi o informație.</div>
+        <div class="app-steps-box">
+          <strong>Cum îl folosești — pas cu pas:</strong>
+          <span class="editable" contenteditable="false" data-ph="Pași de utilizare...">1. Cont gratuit pe evernote.com.<br>2. Fă câte un caiet per materie.<br>3. La fiecare curs — scrie notițele acolo.<br>4. Accesezi totul sincronizat automat.</span>
+        </div>
+        <div class="ptags"><span class="ptag w">Windows</span><span class="ptag m">Mac</span><span class="ptag a">iOS/Android</span></div>
+      </div>
+
+      <div class="app-card">
+        <div class="stripe stripe-gold"></div>
+        <div class="img-zone has-img" style="height:160px;margin:8px 0 10px" id="iz-app3" onclick="triggerUpload('iz-app3')">
+          <img src="images/checkvist.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--cream-dark);border-radius:8px;">
+          <div class="img-zone-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Screenshot app</span>
+          </div>
+          <input type="file" accept="image/*" onchange="loadImg(this,'iz-app3')">
+        </div>
+        <span class="app-emoji">✅</span>
+        <div class="app-name editable" contenteditable="false" data-ph="Nume aplicație...">Checkvist</div>
+        <div class="app-desc editable" contenteditable="false" data-ph="Descriere scurtă...">Liste de sarcini ierarhice cu sub-sarcini și comenzi rapide din tastatură. Editare ultra-rapidă.</div>
+        <div class="app-steps-box">
+          <strong>Cum îl folosești — pas cu pas:</strong>
+          <span class="editable" contenteditable="false" data-ph="Pași de utilizare...">1. Accesează checkvist.com — fără instalare.<br>2. Creează lista "Teme azi".<br>3. Adaugă sub-sarcini pentru fiecare temă.<br>4. Bifează pe măsură ce avansezi!</span>
+        </div>
+        <div class="ptags"><span class="ptag b">Web</span><span class="ptag a">iOS/Android</span></div>
+      </div>
+
+      <div class="app-card">
+        <div class="stripe stripe-red"></div>
+        <div class="img-zone has-img" style="height:160px;margin:8px 0 10px" id="iz-app4" onclick="triggerUpload('iz-app4')">
+          <img src="images/mind.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--cream-dark);border-radius:8px;">
+          <div class="img-zone-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Screenshot app</span>
+          </div>
+          <input type="file" accept="image/*" onchange="loadImg(this,'iz-app4')">
+        </div>
+        <span class="app-emoji">🧠</span>
+        <div class="app-name editable" contenteditable="false" data-ph="Nume aplicație...">Mind42</div>
+        <div class="app-desc editable" contenteditable="false" data-ph="Descriere scurtă...">Mindmapping gratuit. Vizualizează conexiunile dintre concepte — ideal pentru examen sau eseu.</div>
+        <div class="app-steps-box">
+          <strong>Cum îl folosești — pas cu pas:</strong>
+          <span class="editable" contenteditable="false" data-ph="Pași de utilizare...">1. Cont gratuit pe mind42.com.<br>2. Tema examenului în centru.<br>3. Ramuri pentru fiecare subtema.<br>4. Exportă sau tipărește pentru studiu.</span>
+        </div>
+        <div class="ptags"><span class="ptag b">Web</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="pg-num">Pagina 6</div>
+</div>
+
+<div class="page" id="p7">
+  <div class="pg-inner">
+    <div class="ch-label">Capitol III · Mai Multe Aplicații</div>
+    <h2 class="ch-title editable" contenteditable="false" data-ph="Titlu capitol...">Aplicații pentru productivitate avansată</h2>
+    <div class="ch-line"></div>
+    <div class="two-col" style="margin-bottom:18px">
+      <div class="app-card">
+        <div class="stripe stripe-teal"></div>
+        <div class="img-zone has-img" style="height:150px;margin:8px 0 10px" id="iz-app5" onclick="triggerUpload('iz-app5')">
+          <img src="images/togl.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--cream-dark);border-radius:8px;">
+          <div class="img-zone-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Screenshot app</span>
+          </div>
+          <input type="file" accept="image/*" onchange="loadImg(this,'iz-app5')">
+        </div>
+        <span class="app-emoji">⏱️</span>
+        <div class="app-name editable" contenteditable="false" data-ph="Nume aplicație...">Toggl Track</div>
+        <div class="app-desc editable" contenteditable="false" data-ph="Descriere...">Urmărești exact cât timp petreci la fiecare sarcină. Vei fi surprins să descoperi unde se duc orele.</div>
+        <div class="app-steps-box">
+          <strong>Pas cu pas:</strong>
+          <span class="editable" contenteditable="false" data-ph="Pași...">1. Descarcă de pe toggl.com/track.<br>2. Apasă Start înainte de orice temă.<br>3. Scrie ce faci. Apasă Stop la final.<br>4. Duminica analizează raportul.</span>
+        </div>
+        <div class="ptags"><span class="ptag w">Windows</span><span class="ptag m">Mac</span><span class="ptag a">iOS/Android</span></div>
+      </div>
+      <div class="app-card">
+        <div class="stripe stripe-red"></div>
+        <div class="img-zone has-img" style="height:150px;margin:8px 0 10px" id="iz-app6" onclick="triggerUpload('iz-app6')">
+          <img src="images/rescue.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--cream-dark);border-radius:8px;">
+          <div class="img-zone-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Screenshot app</span>
+          </div>
+          <input type="file" accept="image/*" onchange="loadImg(this,'iz-app6')">
+        </div>
+        <span class="app-emoji">📊</span>
+        <div class="app-name editable" contenteditable="false" data-ph="Nume aplicație...">RescueTime</div>
+        <div class="app-desc editable" contenteditable="false" data-ph="Descriere...">Rulează în fundal și înregistrează automat cât timp petreci pe fiecare site și aplicație.</div>
+        <div class="app-steps-box">
+          <strong>Pas cu pas:</strong>
+          <span class="editable" contenteditable="false" data-ph="Pași...">1. Instalează de pe rescuetime.com.<br>2. Nu mai trebuie să faci nimic — automat.<br>3. Seara verifici raportul zilnic.<br>4. Stabilești obiective pentru săptămâna viitoare.</span>
+        </div>
+        <div class="ptags"><span class="ptag w">Windows</span><span class="ptag m">Mac</span><span class="ptag b">Web</span></div>
+      </div>
+      <div class="app-card">
+        <div class="stripe stripe-purple"></div>
+        <div class="img-zone has-img" style="height:150px;margin:8px 0 10px" id="iz-app7" onclick="triggerUpload('iz-app7')">
+          <img src="images/lastpass.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--cream-dark);border-radius:8px;">
+          <div class="img-zone-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Screenshot app</span>
+          </div>
+          <input type="file" accept="image/*" onchange="loadImg(this,'iz-app7')">
+        </div>
+        <span class="app-emoji">🔑</span>
+        <div class="app-name editable" contenteditable="false" data-ph="Nume aplicație...">LastPass</div>
+        <div class="app-desc editable" contenteditable="false" data-ph="Descriere...">Manager de parole gratuit. Nu mai uiți nicio parolă — la platformele școlare sau oriunde altundeva.</div>
+        <div class="app-steps-box">
+          <strong>Pas cu pas:</strong>
+          <span class="editable" contenteditable="false" data-ph="Pași...">1. Instalează extensia de pe lastpass.com.<br>2. Creează cont cu o parolă master.<br>3. La login pe orice site — completare automată.<br>4. Generezi parole puternice cu un click.</span>
+        </div>
+        <div class="ptags"><span class="ptag b">Web</span><span class="ptag a">iOS/Android</span></div>
+      </div>
+      <div class="app-card">
+        <div class="stripe stripe-sage"></div>
+        <div class="img-zone has-img" style="height:150px;margin:8px 0 10px" id="iz-app8" onclick="triggerUpload('iz-app8')">
+          <img src="images/workrave.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--cream-dark);border-radius:8px;">
+          <div class="img-zone-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Screenshot app</span>
+          </div>
+          <input type="file" accept="image/*" onchange="loadImg(this,'iz-app8')">
+        </div>
+        <span class="app-emoji">😌</span>
+        <div class="app-name editable" contenteditable="false" data-ph="Nume aplicație...">Workrave</div>
+        <div class="app-desc editable" contenteditable="false" data-ph="Descriere...">Îți amintește automat să faci pauze regulate. Pauzele cresc productivitatea și protejează ochii.</div>
+        <div class="app-steps-box">
+          <strong>Pas cu pas:</strong>
+          <span class="editable" contenteditable="false" data-ph="Pași...">1. Descarcă de pe workrave.org.<br>2. Rulează la pornirea calculatorului.<br>3. La 52 min. apare pauza de 8 min.<br>4. Ridică-te, mișcă-te, respiră adânc!</span>
+        </div>
+        <div class="ptags"><span class="ptag w">Windows</span><span class="ptag m">Mac</span></div>
+      </div>
+    </div>
+    <div class="tip-box">
+      <div class="tip-icon">🚀</div>
+      <div class="tip-text">
+        <h5>Sfatul nostru pentru voi, elevii Hașdeu</h5>
+        <p class="editable" contenteditable="false" data-ph="Sfat...">Nu instalați toate aplicațiile odată! Alegeți una singură, exersați-o o săptămână, formați obiceiul. Abia apoi adăugați alta.</p>
+      </div>
+    </div>
+  </div>
+  <div class="pg-num">Pagina 7</div>
+</div>
+
+<div class="page" id="p8">
+  <div class="pg-inner">
+    <div class="ch-label">Capitol IV · Plan de Acțiune</div>
+    <h2 class="ch-title editable" contenteditable="false" data-ph="Titlu capitol...">Ziua perfectă — orar model</h2>
+    <div class="ch-line"></div>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:18px;line-height:1.7" class="editable" contenteditable="false" data-ph="Introducere...">
+      Adaptează acest orar după programul tău. Principiile rămân aceleași indiferent de ora de start.
+    </p>
+    <div class="two-col" style="align-items:start">
+      <div>
+        <table class="sched">
+          <thead><tr><th>Interval</th><th>Activitate</th><th>App</th></tr></thead>
+          <tbody>
+            <tr><td class="tcell">07:50–07:55</td><td>Planifici ziua pe hârtie — 3 priorități</td><td><span class="apill">📝</span></td></tr>
+            <tr><td class="tcell">07:55–08:00</td><td>Transferi în Calendar + notificări</td><td><span class="apill">📅</span></td></tr>
+            <tr><td class="tcell">08:00–09:30</td><td>Cel mai greu task. Fără telefon</td><td><span class="apill">⏱️</span></td></tr>
+            <tr><td class="tcell">09:30–09:38</td><td>Pauză activă — mișcare, apă</td><td><span class="apill">😌</span></td></tr>
+            <tr><td class="tcell">09:38–11:00</td><td>Al 2-lea bloc — notițe, lectură</td><td><span class="apill">🐘</span></td></tr>
+            <tr><td class="tcell">La fiecare oră</td><td>60 sec: evaluez și mă reorientez</td><td><span class="apill">⏰</span></td></tr>
+            <tr><td class="tcell">Seara 5 min.</td><td>Bilanț — ce am realizat, ce mâine</td><td><span class="apill">📊</span></td></tr>
+          </tbody>
+        </table>
+        <div class="img-zone has-img" style="height:300px;border-radius:10px" id="iz-p8" onclick="triggerUpload('iz-p8')">
+          <img src="images/orar model.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--cream-dark);border-radius:8px;">
+          <div class="img-zone-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Adaugă imagine</span>
+          </div>
+          <input type="file" accept="image/*" onchange="loadImg(this,'iz-p8')">
+        </div>
+      </div>
+      <div>
+        <div class="sec-hdr">
+          <div class="sec-ico">☑️</div>
+          <span class="sec-lbl">Checklist de start — săptămâna aceasta</span>
+        </div>
+        <ul class="checklist">
+          <li><div class="chk">1</div><span class="editable" contenteditable="false" data-ph="Sarcină...">Instalez Google Calendar și adaug orarul complet al școlii</span></li>
+          <li><div class="chk">2</div><span class="editable" contenteditable="false" data-ph="Sarcină...">Creez cont Evernote și fac câte un caiet pentru fiecare materie</span></li>
+          <li><div class="chk">3</div><span class="editable" contenteditable="false" data-ph="Sarcină...">Instalez Toggl și înregistrez timpul la cel puțin o temă azi</span></li>
+          <li><div class="chk">4</div><span class="editable" contenteditable="false" data-ph="Sarcină...">Timp de 5 zile consecutive — planific dimineața pe hârtie</span></li>
+          <li><div class="chk">5</div><span class="editable" contenteditable="false" data-ph="Sarcină...">La finalul săptămânii: am fost mai productiv? Ce a funcționat?</span></li>
+        </ul>
+        <div class="tip-box">
+          <div class="tip-icon">📌</div>
+          <div class="tip-text">
+            <h5>Notă importantă</h5>
+            <p class="editable" contenteditable="false" data-ph="Notă...">Încearcă metoda 5 zile la rând înainte de a judeca dacă funcționează. Rutinele au nevoie de timp să se instaleze.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pg-num">Pagina 8</div>
+</div>
+
+<div class="page" id="p9">
+  <div class="back-pg">
+    <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" viewBox="0 0 860 680" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="430" cy="340" r="260" fill="none" stroke="#b8952a" stroke-width="0.5" opacity="0.15"/>
+      <circle cx="430" cy="340" r="310" fill="none" stroke="#b8952a" stroke-width="0.3" opacity="0.1"/>
+      <g opacity="0.18" stroke="#b8952a" stroke-width="0.8" fill="none">
+        <path d="M20 20 L20 46 M20 20 L46 20"/>
+        <path d="M840 20 L840 46 M840 20 L814 20"/>
+        <path d="M20 660 L20 634 M20 660 L46 660"/>
+        <path d="M840 660 L840 634 M840 660 L814 660"/>
+      </g>
+    </svg>
+
+    <div class="img-zone back-img-zone has-img" id="iz-back" onclick="triggerUpload('iz-back')" style="position:relative;z-index:2">
+      <img src="images/coperta.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;">
+      <div class="img-zone-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        <span>Logo / foto colegiu</span>
+      </div>
+      <input type="file" accept="image/*" onchange="loadImg(this,'iz-back')">
+    </div>
+
+    <h2 class="editable" contenteditable="false" style="position:relative;z-index:2" data-ph="Titlu final...">Tu ești propriul tău manager</h2>
+    <p class="final-q editable" contenteditable="false" style="position:relative;z-index:2" data-ph="Citat final...">
+      "Gestionarea timpului nu e despre a face mai mult — e despre a face lucrurile care contează cu adevărat, la momentul potrivit."
+    </p>
+    <p class="editable" contenteditable="false" style="position:relative;z-index:2" data-ph="Mesaj de încheiere...">
+      Dragi elevi ai Colegiului Iulia Hașdeu din Cahul, aveți toate resursele necesare. Aplicațiile sunt gratuite. Metoda este simplă. Singurul ingredient care lipsește ești tu — cu decizia de a începe azi.
+    </p>
+    <div class="back-chips" style="position:relative;z-index:2">
+      <span class="bchip">📅 Google Calendar</span>
+      <span class="bchip">🐘 Evernote</span>
+      <span class="bchip">⏱️ Toggl</span>
+      <span class="bchip">📊 RescueTime</span>
+      <span class="bchip">✅ Checkvist</span>
+      <span class="bchip">🧠 Mind42</span>
+      <span class="bchip">😌 Workrave</span>
+      <span class="bchip">🔑 LastPass</span>
+    </div>
+    <div class="back-school editable" contenteditable="false" style="position:relative;z-index:2" data-ph="Denumirea instituției...">
+      IP Colegiul Iulia Hașdeu · Cahul · Gestionarea Timpului
+    </div>
+  </div>
+  <div class="pg-num" style="color:rgba(184,149,42,0.5)">Copertă spate</div>
+</div>
+
+</div>
+
+<div class="nav-bar">
+  <button class="nav-btn" id="prevBtn" onclick="changePage(-1)" disabled>&#8592; Înapoi</button>
+  <div class="dots" id="dotWrap"></div>
+  <button class="nav-btn" id="nextBtn" onclick="changePage(1)">Înainte &#8594;</button>
+</div>
+<div style="height:60px"></div>
+
+<div class="edit-hint">
+  <strong>✏️ Mod editare activ</strong>
+  Apasă pe orice text pentru a-l modifica.<br>
+  Apasă pe zona cu imagine pentru a încărca o fotografie de pe calculator.
+</div>
+
+<script>
+const TOTAL = 10;
+let cur = 0;
+const pages = Array.from({length: TOTAL}, (_, i) => document.getElementById('p' + i));
+const dw    = document.getElementById('dotWrap');
+const prev  = document.getElementById('prevBtn');
+const next  = document.getElementById('nextBtn');
+const topC  = document.getElementById('topCnt');
+
+for (let i = 0; i < TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dw.appendChild(d);
+}
+
+function goTo(n) {
+  pages[cur].classList.remove('active');
+  dw.children[cur].classList.remove('active');
+  cur = n;
+  pages[cur].classList.add('active');
+  dw.children[cur].classList.add('active');
+  prev.disabled = cur === 0;
+  next.disabled = cur === TOTAL - 1;
+  topC.textContent = (cur + 1) + ' / ' + TOTAL;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function changePage(dir) { if (cur + dir >= 0 && cur + dir < TOTAL) goTo(cur + dir); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' && cur < TOTAL - 1) goTo(cur + 1);
+  if (e.key === 'ArrowLeft'  && cur > 0)          goTo(cur - 1);
+});
+
+let editMode = false;
+
+function toggleEdit() {
+  editMode = !editMode;
+  document.body.classList.toggle('edit-mode', editMode);
+  const btn = document.getElementById('editToggle');
+  btn.classList.toggle('active', editMode);
+  btn.innerHTML = '<div class="toggle-dot"></div>' + (editMode ? 'Salvează' : 'Mod Editare');
+
+  document.querySelectorAll('.editable').forEach(el => {
+    el.contentEditable = editMode ? 'true' : 'false';
+  });
+
+  if (!editMode) {
+    btn.innerHTML = '<div class="toggle-dot"></div>✓ Salvat';
+    setTimeout(() => {
+      btn.innerHTML = '<div class="toggle-dot"></div>Mod Editare';
+    }, 1500);
+  }
+}
+
+function triggerUpload(zoneId) {
+  if (!editMode) return;
+  const zone = document.getElementById(zoneId);
+  if (zone) zone.querySelector('input[type="file"]').click();
+}
+
+function loadImg(input, zoneId) {
+  if (!input.files || !input.files[0]) return;
+  const zone = document.getElementById(zoneId);
+  const file = input.files[0];
+  const reader = new FileReader();
+  const isLogoZone = zoneId === 'iz-cover' || zoneId === 'iz-back';
+  reader.onload = function(e) {
+    let img = zone.querySelector('img');
+    if (!img) {
+      img = document.createElement('img');
+      zone.insertBefore(img, zone.firstChild);
+    }
+    img.src = e.target.result;
+    img.style.objectFit = isLogoZone ? 'cover' : 'contain';
+    img.style.borderRadius = isLogoZone ? '50%' : '8px';
+    zone.classList.add('has-img');
+  };
+  reader.readAsDataURL(file);
+}
+
+document.querySelectorAll('.img-zone').forEach(z => {
+  z.addEventListener('click', function(e) {
+    if (!editMode) e.preventDefault();
+  });
+});
+</script>
+</body>
+</html>
